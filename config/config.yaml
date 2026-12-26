@@ -17,6 +17,7 @@ dns_tunnel_window: 60
 dns_tunnel_label_max_len: 50
 dns_tunnel_txt_rate_threshold: 5
 dns_tunnel_entropy_threshold: 3.5
+ml_confidence_threshold: 0.85
 block_duration: 120
 dashboard_refresh_interval: 1
 rules_enabled:
@@ -28,4 +29,5 @@ rules_enabled:
   icmp_flood: true
   slow_http: true
   dns_tunnel: true
+  ml_anomaly: true
 debug: false

@@ -59,6 +59,7 @@ _DEFAULT_RULES_ENABLED: dict[str, bool] = {
     "icmp_flood": True,
     "slow_http": True,
     "dns_tunnel": True,
+    "ml_anomaly": True,
 }
 
 
@@ -80,6 +81,7 @@ class Settings:
     dns_tunnel_label_max_len: int = 50
     dns_tunnel_txt_rate_threshold: int = 5
     dns_tunnel_entropy_threshold: float = 3.5
+    ml_confidence_threshold: float = 0.85
     block_duration: int = 120
     dashboard_refresh_interval: int = 1
     rules_enabled: dict[str, bool] = field(default_factory=lambda: dict(_DEFAULT_RULES_ENABLED))
@@ -106,6 +108,7 @@ _INT_RANGES: dict[str, tuple[int, int | None]] = {
 
 _FLOAT_RANGES: dict[str, tuple[float, float]] = {
     "dns_tunnel_entropy_threshold": (1.0, 8.0),
+    "ml_confidence_threshold": (0.5, 0.99),
 }
 
 _VALID_KEYS: frozenset[str] = frozenset({
@@ -124,6 +127,7 @@ _VALID_KEYS: frozenset[str] = frozenset({
     "dns_tunnel_label_max_len",
     "dns_tunnel_txt_rate_threshold",
     "dns_tunnel_entropy_threshold",
+    "ml_confidence_threshold",
     "block_duration",
     "dashboard_refresh_interval",
     "rules_enabled",

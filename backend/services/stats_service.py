@@ -24,6 +24,7 @@ _HEALTH_DEDUCTIONS: dict[str, int] = {
     "ICMP Flood": 8,
     "Slow HTTP": 5,
     "DNS Tunneling": 10,
+    "ML Anomaly": 10,
 }
 
 _RULE_CATALOG: list[dict] = [
@@ -138,6 +139,20 @@ _RULE_CATALOG: list[dict] = [
         "mitre_tactic": "Command and Control",
         "mitre_technique": "T1071.004",
         "description": "Heuristic detector for long DNS labels, elevated TXT/NULL rates, and high label Shannon entropy.",
+    },
+    {
+        "rule_name": "ML_ANOMALY_001",
+        "config_key": "ml_anomaly",
+        "attack_type": "ML Anomaly",
+        "protocol": "TCP / UDP / ICMP",
+        "threshold_key": "ml_confidence_threshold",
+        "window_key": None,
+        "default_threshold": 0.85,
+        "default_window": 10,
+        "severity": "High",
+        "mitre_tactic": "Discovery",
+        "mitre_technique": "T1046",
+        "description": "ML ensemble classifier trained on NSL-KDD + UNSW-NB15 scoring live flow behavior.",
     },
 ]
 

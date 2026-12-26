@@ -41,6 +41,9 @@ _RECOMMENDATIONS: dict[str, str] = {
     "DNS Tunneling": (
         "Inspect DNS query logs from this source for covert data exfiltration and restrict outbound DNS to internal resolvers."
     ),
+    "ML Anomaly": (
+        "Inspect the flow evidence and top anomaly indicators; block or rate-limit the source IP if the behavior is unauthorized."
+    ),
 }
 
 _DEFAULT_RECOMMENDATION = "Review the incident evidence and consult your security team."
@@ -185,6 +188,17 @@ class ExplainabilityEngine:
                 parts.append(f"avg entropy {ev.get('avg_entropy', 0.0):.2f} bits/char")
             detail = "; ".join(parts) if parts else "anomalous DNS query patterns"
             return f"Detected potential DNS tunneling from {src} ({detail}). {action}"
+
+        if attack == "ML Anomaly":
+            category = ev.get("predicted_category", "Suspicious Flow")
+            prob = ev.get("attack_probability")
+            prob_str = f"{float(prob) * 100:.0f}%" if isinstance(prob, (int, float)) else f"{event.confidence}%"
+            indicators = ev.get("top_indicators") or []
+            detail = "; ".join(str(x) for x in indicators[:2]) if indicators else "anomalous network flow behavior"
+            return (
+                f"ML detector classified traffic from {src} as {category} "
+                f"({prob_str} confidence: {detail}). {action}"
+            )
 
         return (
             f"Security event detected from {src} — "

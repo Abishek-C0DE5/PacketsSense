@@ -22,6 +22,12 @@ python-dotenv==1.2.3
 psutil==7.2.2
 requests==2.34.2
 
+# Machine Learning (NSL-KDD + UNSW-NB15 Intrusion Classifier)
+numpy>=1.26.0
+pandas>=2.2.0
+scikit-learn>=1.5.0
+joblib>=1.4.0
+
 # Testing
 hypothesis==6.167.1
 pytest==9.1.1

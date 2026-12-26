@@ -14,6 +14,7 @@ from detection.rules.base_rule import BaseRule, ThreatEvent
 from detection.rules.brute_force import BruteForceRule
 from detection.rules.dns_tunnel import DnsTunnelRule
 from detection.rules.icmp_flood import IcmpFloodRule
+from detection.rules.ml_anomaly import MLAnomalyRule
 from detection.rules.port_scan import PortScanRule
 from detection.rules.slow_http import SlowHttpRule
 from detection.rules.sql_injection import SqlInjectionRule
@@ -45,6 +46,9 @@ class DetectionEngine:
         "ICMP_FLOOD_001": {"tactic": "Impact", "technique": "T1498"},
         "SLOW_HTTP_001": {"tactic": "Impact", "technique": "T1499"},
         "DNS_TUNNEL_001": {"tactic": "Command and Control", "technique": "T1071.004"},
+        "ML_ANOMALY_001": {"tactic": "Discovery", "technique": "T1046"},
+        "ML Anomaly": {"tactic": "Discovery", "technique": "T1046"},
+        "ml_anomaly": {"tactic": "Discovery", "technique": "T1046"},
         "syn_flood": {"tactic": "Impact", "technique": "T1499"},
         "port_scan": {"tactic": "Reconnaissance", "technique": "T1595"},
         "sql_injection": {"tactic": "Initial Access", "technique": "T1190"},
@@ -291,6 +295,12 @@ class DetectionEngine:
         )
         dns_tunnel_rule.enabled = bool(rules_enabled.get("dns_tunnel", True))
         rules.append(dns_tunnel_rule)
+
+        ml_rule = MLAnomalyRule(
+            confidence_threshold=_get("ml_confidence_threshold", 0.85),
+        )
+        ml_rule.enabled = bool(rules_enabled.get("ml_anomaly", True))
+        rules.append(ml_rule)
 
         return rules
 

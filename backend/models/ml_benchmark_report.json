@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-12-26T19:12:30Z",
+  "project": "PacketSense IDPS",
+  "tracks": {
+    "nsl_kdd_full_41_features": {
+      "train_rows": 125973,
+      "test_rows": 22544,
+      "features": 41,
+      "model": "SoftVoting(HistGradientBoosting + RandomForest + ExtraTrees)",
+      "train_seconds": 36.68,
+      "default_threshold_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.7939,
+        "precision": 0.9676,
+        "recall": 0.66,
+        "f1": 0.7847,
+        "roc_auc": 0.9685,
+        "false_positive_rate": 0.0292,
+        "confusion_matrix": {
+          "tn": 9427,
+          "fp": 284,
+          "fn": 4363,
+          "tp": 8470
+        }
+      },
+      "fpr_constrained_metrics": {
+        "threshold": 0.2,
+        "accuracy": 0.847,
+        "precision": 0.9683,
+        "recall": 0.7559,
+        "f1": 0.849,
+        "roc_auc": 0.9685,
+        "false_positive_rate": 0.0327,
+        "confusion_matrix": {
+          "tn": 9393,
+          "fp": 318,
+          "fn": 3132,
+          "tp": 9701
+        }
+      }
+    },
+    "unsw_nb15_full_42_features": {
+      "train_rows": 140272,
+      "test_rows": 35069,
+      "features": 42,
+      "leakage_guard_stratified_split": true,
+      "train_seconds": 35.53,
+      "binary_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9592,
+        "precision": 0.9615,
+        "recall": 0.9792,
+        "f1": 0.9703,
+        "roc_auc": 0.9936,
+        "false_positive_rate": 0.0835,
+        "confusion_matrix": {
+          "tn": 10265,
+          "fp": 935,
+          "fn": 496,
+          "tp": 23373
+        }
+      },
+      "multiclass_metrics": {
+        "accuracy": 0.8209,
+        "weighted_f1": 0.7969,
+        "macro_f1": 0.5452,
+        "per_class_f1": {
+          "Analysis": 0.1915,
+          "Backdoor": 0.2079,
+          "DoS": 0.0789,
+          "Exploits": 0.739,
+          "Fuzzers": 0.7131,
+          "Generic": 0.9893,
+          "Normal": 0.918,
+          "Reconnaissance": 0.821,
+          "Shellcode": 0.6823,
+          "Worms": 0.1111
+        }
+      }
+    },
+    "packetsense_unified_live_14_features": {
+      "model_path": "backend/models/packetsense_ml_detector.joblib",
+      "model_size_mb": 8.14,
+      "feature_count": 14,
+      "feature_names": [
+        "duration",
+        "protocol_id",
+        "service_id",
+        "state_id",
+        "log_src_bytes",
+        "log_dst_bytes",
+        "byte_ratio",
+        "log_bytes_per_sec",
+        "log_conn_count",
+        "log_srv_count",
+        "same_srv_rate",
+        "diff_srv_rate",
+        "syn_error_rate",
+        "rej_error_rate"
+      ],
+      "combined_train_rows": 266245,
+      "recommended_live_threshold": 0.8,
+      "train_seconds": 65.47,
+      "combined_val_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.9696,
+        "precision": 0.9777,
+        "recall": 0.9695,
+        "f1": 0.9736,
+        "roc_auc": 0.9974,
+        "false_positive_rate": 0.0303,
+        "confusion_matrix": {
+          "tn": 16312,
+          "fp": 510,
+          "fn": 704,
+          "tp": 22411
+        }
+      },
+      "holdout_unsw_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.95,
+        "precision": 0.9676,
+        "recall": 0.9586,
+        "f1": 0.9631,
+        "roc_auc": 0.9917,
+        "false_positive_rate": 0.0685,
+        "confusion_matrix": {
+          "tn": 10433,
+          "fp": 767,
+          "fn": 987,
+          "tp": 22882
+        }
+      },
+      "holdout_nsl_kdd_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.8026,
+        "precision": 0.9692,
+        "recall": 0.6746,
+        "f1": 0.7955,
+        "roc_auc": 0.9694,
+        "false_positive_rate": 0.0283,
+        "confusion_matrix": {
+          "tn": 9436,
+          "fp": 275,
+          "fn": 4176,
+          "tp": 8657
+        }
+      },
+      "attack_family_holdout_accuracy": 0.8261,
+      "feature_importances": {
+        "log_bytes_per_sec": 0.1781,
+        "log_dst_bytes": 0.1547,
+        "state_id": 0.1435,
+        "byte_ratio": 0.1243,
+        "log_src_bytes": 0.0918,
+        "duration": 0.0757,
+        "service_id": 0.0526,
+        "log_srv_count": 0.0485,
+        "log_conn_count": 0.0377,
+        "protocol_id": 0.0332,
+        "same_srv_rate": 0.0281,
+        "diff_srv_rate": 0.0164,
+        "syn_error_rate": 0.0131,
+        "rej_error_rate": 0.0024
+      }
+    }
+  }
+}
