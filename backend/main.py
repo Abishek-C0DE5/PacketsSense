@@ -27,10 +27,12 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from backend.env_config import load_env
+from backend.paths import get_data_root
 from backend.services.config_service import ConfigurationManager
 from backend.services.log_service import LoggingEngine, setup_logging
 
-env = load_env(_PROJECT_ROOT)
+_DATA_ROOT = get_data_root()
+env = load_env(_DATA_ROOT)
 config_manager = ConfigurationManager()
 settings = config_manager.load()
 
@@ -48,7 +50,7 @@ from database.init_db import get_engine, initialize_db
 
 db_url = env.database_url
 if db_url.startswith("sqlite:///") and not db_url.startswith("sqlite:////"):
-    db_path = _PROJECT_ROOT / "database" / "netguard.db"
+    db_path = _DATA_ROOT / "database" / "netguard.db"
     db_url = f"sqlite:///{db_path}"
 
 initialize_db(db_url)

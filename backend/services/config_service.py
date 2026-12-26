@@ -16,7 +16,9 @@ from typing import Any
 
 import yaml
 
-_PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent.parent
+from backend.paths import get_data_root
+
+_PROJECT_ROOT: Path = get_data_root()
 _CONFIG_PATH: Path = _PROJECT_ROOT / "config" / "config.yaml"
 _LOGS_DIR: Path = _PROJECT_ROOT / "logs"
 _ERRORS_LOG: Path = _LOGS_DIR / "errors.log"

@@ -1,22 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In — PacketSense</title>
-  <link rel="stylesheet" href="/css/tokens.css?v=4">
-  <link rel="stylesheet" href="/css/dark-theme.css?v=4">
+  <link rel="icon" type="image/png" href="/assets/packetsense-icon.png">
+  <link rel="stylesheet" href="/css/tokens.css?v=5">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=6">
 </head>
 <body>
   <main class="auth-page">
     <section class="auth-card" aria-label="Sign in">
       <div class="auth-header">
-        <div class="auth-logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-        </div>
-        <h1 style="font-size: 19px; font-weight: 650; letter-spacing: -0.02em;">PacketSense</h1>
+        <img src="/assets/packetsense-logo.png" alt="PacketSense" class="auth-logo-img brand-logo-light">
+        <img src="/assets/packetsense-logo-dark.png" alt="PacketSense" class="auth-logo-img brand-logo-dark">
         <p class="card-subtitle">Sign in to monitor your network</p>
       </div>
 
@@ -43,10 +40,12 @@
     </section>
   </main>
 
-  <script src="/js/api.js?v=4"></script>
-  <script src="/js/auth.js?v=4"></script>
+  <script src="/js/api.js?v=5"></script>
+  <script src="/js/auth.js?v=5"></script>
   <script>
     (function () {
+      var saved = localStorage.getItem('ps_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
       var btn = document.getElementById('toggle-pw-btn');
       var inp = document.getElementById('password');
       if (btn && inp) {

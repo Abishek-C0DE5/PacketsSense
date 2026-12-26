@@ -36,16 +36,16 @@
   };
 
   function applyTheme(theme) {
-    const t = theme === 'light' ? 'light' : 'dark';
+    const t = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem('ng_theme', t);
+    localStorage.setItem('ps_theme', t);
     const btn = document.getElementById('theme-toggle-btn');
     if (btn) btn.textContent = t === 'light' ? 'Dark' : 'Light';
     window.dispatchEvent(new CustomEvent('packetsense:themechange', { detail: { theme: t } }));
   }
 
   function initThemeEarly() {
-    const saved = localStorage.getItem('ng_theme') || 'dark';
+    const saved = localStorage.getItem('ps_theme') || 'light';
     document.documentElement.setAttribute('data-theme', saved);
   }
 
@@ -123,14 +123,14 @@
       return false;
     }
 
-    const savedTheme = localStorage.getItem('ng_theme') || 'dark';
+    const savedTheme = localStorage.getItem('ps_theme') || 'light';
     const sidebar = document.getElementById('app-sidebar');
     if (sidebar) {
       sidebar.innerHTML = `
-        <div class="sidebar-brand">
-          <span class="sidebar-brand-mark">${svgIcon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>')}</span>
-          <span>PacketSense</span>
-        </div>
+        <a href="/" class="sidebar-brand" aria-label="PacketSense Home">
+          <img src="/assets/packetsense-logo.png" alt="PacketSense" class="brand-logo brand-logo-light">
+          <img src="/assets/packetsense-logo-dark.png" alt="PacketSense" class="brand-logo brand-logo-dark">
+        </a>
         <nav class="sidebar-nav" aria-label="Primary Navigation">
           ${renderNavHtml()}
         </nav>

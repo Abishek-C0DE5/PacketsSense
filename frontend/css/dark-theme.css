@@ -6,6 +6,10 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html, body {
   min-height: 100%;
   background: var(--bg-canvas);
@@ -64,29 +68,28 @@ code, .mono {
   padding: 0 18px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 650;
-  font-size: 15px;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
   flex-shrink: 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.sidebar-brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--accent);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.brand-logo {
+  display: block;
+  height: 30px;
+  width: auto;
+  max-width: 176px;
+  object-fit: contain;
 }
 
-.sidebar-brand-mark svg {
-  width: 15px;
-  height: 15px;
+.brand-logo-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand-logo-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand-logo-dark {
+  display: block;
 }
 
 .sidebar-nav {
@@ -140,8 +143,8 @@ code, .mono {
 }
 
 .nav-link.active {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -1146,15 +1149,12 @@ a.kpi-card:hover {
   margin-bottom: 26px;
 }
 
-.auth-logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.auth-logo-img {
+  height: 44px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  margin-bottom: 4px;
 }
 
 .auth-form {

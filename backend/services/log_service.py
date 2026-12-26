@@ -25,7 +25,9 @@ from typing import TYPE_CHECKING, Any, Optional
 if TYPE_CHECKING:
     from detection.rules.base_rule import Explanation, ThreatEvent
 
-_PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent.parent
+from backend.paths import get_data_root
+
+_PROJECT_ROOT: Path = get_data_root()
 _LOGS_DIR: Path = _PROJECT_ROOT / "logs"
 
 _SYSTEM_LOG: Path = _LOGS_DIR / "system.log"

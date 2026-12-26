@@ -15,6 +15,8 @@ from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from flask_socketio import SocketIO
 
+from backend.paths import get_resource_root
+
 logger = logging.getLogger("netguard.app")
 
 socketio = SocketIO()
@@ -22,10 +24,11 @@ socketio = SocketIO()
 
 def create_app(config: dict | None = None) -> Flask:
     """Flask application factory."""
+    frontend_dir = str(get_resource_root() / "frontend")
     app = Flask(
         __name__,
-        static_folder="../../frontend",
-        template_folder="../../frontend",
+        static_folder=frontend_dir,
+        template_folder=frontend_dir,
     )
 
     flask_env = os.environ.get("FLASK_ENV", "development").lower()
