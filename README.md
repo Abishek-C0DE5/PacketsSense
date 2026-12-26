@@ -83,6 +83,27 @@ OS Network Interface
 
 ---
 
+## Project Structure
+
+```text
+PacketsSense/
+├── backend/              # Flask REST API, Socket.IO server, services, repositories, middleware
+├── detection/            # Live Scapy capture engine, packet decoder, and 8 stateful attack rules
+├── database/             # SQLAlchemy models, schema initialization, and local SQLite persistence
+├── frontend/             # Offline-ready minimal web dashboard (HTML/CSS/JS, brand assets)
+├── desktop/              # Rust + Tauri v2 native Windows desktop app & NSIS installer
+├── config/               # Runtime thresholds & per-rule toggles (config.yaml)
+├── deploy/               # Reverse-proxy & deployment configs (nginx/)
+├── docs/                 # Architecture, API, Database, Install, Deployment & Troubleshooting guides
+├── scripts/              # OS installers (install.ps1 / install.sh), setup, backup & attack test scripts
+├── tests/                # Unit, integration, and property-based test suite (771 tests)
+├── Dockerfile            # Container build specification
+├── docker-compose.yml    # Multi-service container orchestration
+└── requirements.txt      # Pinned Python dependencies
+```
+
+---
+
 ## REST API Overview (`/api/v1`)
 
 | Group | Endpoints |
