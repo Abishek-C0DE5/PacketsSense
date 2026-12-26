@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — PacketSense</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=4">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-area">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content">
+        <!-- Simple Capture & Export Bar -->
+        <section class="toolbar" aria-label="Capture controls">
+          <div class="toolbar-group">
+            <select id="iface-select" class="select" aria-label="Network interface" style="min-width: 190px;">
+              <option value="">Loading interfaces...</option>
+            </select>
+            <button type="button" id="monitor-toggle-btn" class="btn btn-primary">Start Capture</button>
+          </div>
+
+          <div class="toolbar-group">
+            <details class="dropdown">
+              <summary class="btn btn-sm">Export ▾</summary>
+              <div class="dropdown-menu">
+                <button type="button" id="export-json-btn" class="dropdown-item">Export JSON</button>
+                <button type="button" id="export-csv-btn" class="dropdown-item">Export CSV</button>
+                <button type="button" id="export-md-btn" class="dropdown-item">Export Markdown</button>
+              </div>
+            </details>
+            <button type="button" id="refresh-btn" class="btn btn-sm">Refresh</button>
+          </div>
+        </section>
+
+        <div id="capture-error-banner" class="alert-banner error" role="alert" hidden>
+          <span id="capture-error-text"></span>
+          <button type="button" id="dismiss-capture-error" class="btn btn-sm">Dismiss</button>
+        </div>
+
+        <!-- Quiet Inline Health Status -->
+        <section class="health-strip" aria-label="System health">
+          <div class="health-item"><span id="dot-engine" class="health-dot"></span>Engine <strong id="sys-engine">—</strong></div>
+          <div class="health-item"><span id="dot-firewall" class="health-dot"></span>Firewall <strong id="sys-firewall">—</strong></div>
+          <div class="health-item">CPU <strong id="sys-cpu">—</strong></div>
+          <div class="health-item">RAM <strong id="sys-mem">—</strong></div>
+          <div class="health-item">Uptime <strong id="sys-uptime">—</strong></div>
+        </section>
+
+        <!-- Minimal KPI Row -->
+        <section class="kpi-grid" aria-label="Key metrics">
+          <div class="kpi-card">
+            <span class="kpi-label">Packets</span>
+            <span class="kpi-value" id="kpi-packets">0</span>
+            <span class="kpi-meta" id="kpi-pps">0.0 pkt/s</span>
+          </div>
+
+          <a href="/threats.html" class="kpi-card">
+            <span class="kpi-label">Alerts Today</span>
+            <span class="kpi-value" id="kpi-alerts">0</span>
+            <span class="kpi-meta" id="kpi-alerts-total">0 total</span>
+          </a>
+
+          <a href="/blocked.html" class="kpi-card">
+            <span class="kpi-label">Active Blocks</span>
+            <span class="kpi-value" id="kpi-blocked">0</span>
+            <span class="kpi-meta">Firewall rules</span>
+          </a>
+
+          <a href="/blocked.html" class="kpi-card">
+            <span class="kpi-label">Blocked Today</span>
+            <span class="kpi-value" id="kpi-blocked-today">0</span>
+            <span class="kpi-meta">Auto + manual</span>
+          </a>
+
+          <a href="/analytics.html" class="kpi-card">
+            <span class="kpi-label">Security Score</span>
+            <span class="kpi-value" id="kpi-health">—</span>
+            <span class="kpi-meta" id="kpi-top-attack">All clear</span>
+          </a>
+        </section>
+
+        <!-- Charts -->
+        <section class="grid-2-1">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Live Traffic</h2>
+                <p class="card-subtitle">Packets per second (last 60s)</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-box">
+                <canvas id="traffic-chart" aria-label="Traffic rate chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Severity</h2>
+                <p class="card-subtitle">All stored detections</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-box-doughnut">
+                <canvas id="severity-chart" aria-label="Severity distribution chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Detections -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Recent Detections</h2>
+              <p class="card-subtitle">Click any row to inspect evidence and recommended action</p>
+            </div>
+            <a href="/threats.html" class="btn btn-sm">View all</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Attack</th>
+                  <th>Source IP</th>
+                  <th>Severity</th>
+                  <th>Confidence</th>
+                  <th>MITRE</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="threats-tbody">
+                <tr><td colspan="8" class="empty-state">Loading detections...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Active Firewall Blocks -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Active Firewall Blocks</h2>
+              <p class="card-subtitle">IPs currently dropped by your OS firewall</p>
+            </div>
+            <a href="/blocked.html" class="btn btn-sm">Manage</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>IP Address</th>
+                  <th>Reason</th>
+                  <th>Expires</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="active-blocks-tbody">
+                <tr><td colspan="4" class="empty-state">No active firewall blocks.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Secondary Insights (Collapsible to keep overview clean) -->
+        <details class="disclosure">
+          <summary>
+            <span>Network &amp; Threat Insights</span>
+            <span class="disclosure-hint">MITRE tactics, top IPs &amp; LAN devices ▾</span>
+          </summary>
+          <div class="disclosure-body">
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">MITRE ATT&amp;CK Tactics</h2>
+                </div>
+                <div class="card-body" id="mitre-list">
+                  <p class="empty-state">No MITRE tactics recorded yet.</p>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Top Source IPs</h2>
+                </div>
+                <div class="card-body" id="top-ips-list">
+                  <p class="empty-state">No source IP alerts recorded yet.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Discovered LAN Devices</h2>
+                <button type="button" id="lan-refresh-btn" class="btn btn-sm">Scan LAN</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>IP Address</th>
+                      <th>MAC</th>
+                      <th>Vendor / Hostname</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lan-devices-tbody">
+                    <tr><td colspan="4" class="empty-state">Loading LAN devices...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </details>
+      </main>
+    </div>
+  </div>
+
+  <!-- Evidence Modal -->
+  <div id="evidence-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="evidence-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="card-title" id="evidence-modal-title">Detection Evidence</h2>
+        <button type="button" id="close-evidence-modal" class="btn btn-sm">Close</button>
+      </div>
+      <div class="modal-body" id="evidence-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/js/vendor/socket.io.min.js"></script>
+  <script src="/js/vendor/chart.umd.min.js"></script>
+  <script src="/js/utils.js?v=4"></script>
+  <script src="/js/api.js?v=4"></script>
+  <script src="/js/socket.js?v=4"></script>
+  <script src="/js/shell.js?v=4"></script>
+  <script src="/js/charts.js?v=4"></script>
+  <script src="/js/dashboard.js?v=4"></script>
+</body>
+</html>

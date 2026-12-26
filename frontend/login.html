@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — PacketSense</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=4">
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card" aria-label="Sign in">
+      <div class="auth-header">
+        <div class="auth-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h1 style="font-size: 19px; font-weight: 650; letter-spacing: -0.02em;">PacketSense</h1>
+        <p class="card-subtitle">Sign in to monitor your network</p>
+      </div>
+
+      <div id="login-error" class="alert-banner error" role="alert" hidden style="margin-bottom: 16px;"></div>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="form-field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" type="text" autocomplete="username" required autofocus placeholder="admin">
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="input-with-btn">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required placeholder="Password">
+            <button type="button" id="toggle-pw-btn" class="btn btn-sm" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="form-field" id="mfa-group" hidden>
+          <label for="totp-code">Authenticator Code</label>
+          <input class="input mono" id="totp-code" name="totp_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+        </div>
+        <button type="submit" id="login-btn" class="btn btn-primary" style="width: 100%; padding: 9px 14px; margin-top: 2px;">Sign In</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="/js/api.js?v=4"></script>
+  <script src="/js/auth.js?v=4"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-pw-btn');
+      var inp = document.getElementById('password');
+      if (btn && inp) {
+        btn.addEventListener('click', function () {
+          var showing = inp.type === 'text';
+          inp.type = showing ? 'password' : 'text';
+          btn.textContent = showing ? 'Show' : 'Hide';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

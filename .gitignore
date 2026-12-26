@@ -1,0 +1,43 @@
+# Python build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets & local environment
+.env
+
+# Runtime SQLite database files (never commit live DB or secrets)
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# Logs
+logs/*.log
+
+# Test / coverage artifacts
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+coverage.xml
+
+# IDE & OS
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whitelist — PacketSense IDPS</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=4">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-area">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content">
+        <section class="card" aria-label="Add trusted IP">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Add Trusted IP</h2>
+              <p class="card-subtitle">Whitelisted hosts remain monitored and logged, but automatic and manual blocks are skipped</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="whitelist-form" class="form-grid" novalidate>
+              <div class="form-field">
+                <label for="wl-ip">IP Address</label>
+                <input id="wl-ip" class="input mono" type="text" required placeholder="192.168.1.1">
+              </div>
+              <div class="form-field">
+                <label for="wl-desc">Description</label>
+                <input id="wl-desc" class="input" type="text" placeholder="Gateway router / Admin workstation">
+              </div>
+              <div class="form-field" style="justify-content: flex-end;">
+                <button type="submit" id="wl-submit-btn" class="btn btn-primary">Add to Whitelist</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Trusted IP Addresses</h2>
+            <span id="wl-count" class="card-subtitle">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>IP Address</th>
+                  <th>Description</th>
+                  <th>Added At</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="wl-tbody">
+                <tr><td colspan="4" class="empty-state">Loading whitelist...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/vendor/socket.io.min.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/shell.js?v=4"></script>
+  <script src="/js/whitelist.js"></script>
+</body>
+</html>

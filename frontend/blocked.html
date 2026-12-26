@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blocked IPs — PacketSense IDPS</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=4">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-area">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content">
+        <section class="card" aria-label="Manual IP block form">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Block IP Address</h2>
+              <p class="card-subtitle">Apply a temporary OS firewall DROP rule (private/loopback/whitelisted IPs are protected)</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form id="block-form" class="form-grid" novalidate>
+              <div class="form-field">
+                <label for="block-ip">IP Address (IPv4 or IPv6)</label>
+                <input id="block-ip" class="input mono" type="text" required placeholder="203.0.113.50">
+              </div>
+              <div class="form-field">
+                <label for="block-reason">Reason</label>
+                <input id="block-reason" class="input" type="text" placeholder="Manual mitigation" value="Manual">
+              </div>
+              <div class="form-field">
+                <label for="block-duration">Duration (seconds, 1–3600)</label>
+                <input id="block-duration" class="input mono" type="number" min="1" max="3600" value="120" required>
+              </div>
+              <div class="form-field" style="justify-content: flex-end;">
+                <button type="submit" id="block-submit-btn" class="btn btn-danger">Block IP</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Active Blocks</h2>
+              <p class="card-subtitle">Expired entries are automatically removed by the Expiry Thread every 5 seconds</p>
+            </div>
+            <span id="blocked-count" class="card-subtitle">0 active</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>IP Address</th>
+                  <th>Reason</th>
+                  <th>Blocked At</th>
+                  <th>Expires In</th>
+                  <th>Operator</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="blocked-tbody">
+                <tr><td colspan="6" class="empty-state">Loading active blocks...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/vendor/socket.io.min.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/shell.js?v=4"></script>
+  <script src="/js/blocked.js"></script>
+</body>
+</html>

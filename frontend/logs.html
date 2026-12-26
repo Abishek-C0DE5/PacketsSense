@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Logs — PacketSense IDPS</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=4">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-area">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content">
+        <section class="toolbar" aria-label="Log filters">
+          <div class="toolbar-group">
+            <select id="log-level" class="select" aria-label="Filter by log level">
+              <option value="">All Levels</option>
+              <option value="INFO">INFO</option>
+              <option value="WARNING">WARNING</option>
+              <option value="ERROR">ERROR</option>
+              <option value="CRITICAL">CRITICAL</option>
+            </select>
+            <input id="log-module" class="input" type="text" placeholder="Module (e.g. DetectionEngine)" aria-label="Filter by module" style="width: 210px;">
+            <input id="log-date" class="input" type="date" aria-label="Filter by UTC date">
+            <button type="button" id="log-clear-btn" class="btn btn-sm">Clear</button>
+          </div>
+          <button type="button" id="log-refresh-btn" class="btn btn-sm">Refresh</button>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">System Operational Logs</h2>
+            <span id="logs-total" class="card-subtitle">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Level</th>
+                  <th>Module</th>
+                  <th>Event</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody">
+                <tr><td colspan="5" class="empty-state">Loading logs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="logs-page-info">Page 1</span>
+            <div class="toolbar-group">
+              <button type="button" id="logs-prev-btn" class="btn btn-sm" disabled>Previous</button>
+              <button type="button" id="logs-next-btn" class="btn btn-sm" disabled>Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/vendor/socket.io.min.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/shell.js?v=4"></script>
+  <script src="/js/logs.js"></script>
+</body>
+</html>

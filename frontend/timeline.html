@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Incident Timeline — PacketSense IDPS</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=4">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-area">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content">
+        <section class="toolbar" aria-label="Event selector">
+          <div class="toolbar-group" style="flex: 1;">
+            <label for="event-picker" style="font-size: 12.5px; color: var(--text-secondary); font-weight: 600;">Detection Event</label>
+            <select id="event-picker" class="select" style="min-width: 320px; flex: 1; max-width: 560px;">
+              <option value="">Loading recent events...</option>
+            </select>
+          </div>
+          <a href="/threats.html" class="btn btn-sm">Back to Threats</a>
+        </section>
+
+        <section id="timeline-card" class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="tl-heading">Incident Lifecycle</h2>
+              <p class="card-subtitle" id="tl-subheading">Select a detection event to view its factual processing steps</p>
+            </div>
+            <div id="tl-badges" class="toolbar-group"></div>
+          </div>
+          <div class="card-body" id="tl-body">
+            <p class="empty-state">No event selected.</p>
+          </div>
+        </section>
+
+        <section id="tl-evidence-card" class="card" hidden>
+          <div class="card-header">
+            <h2 class="card-title">Event Evidence &amp; Remediation</h2>
+          </div>
+          <div class="card-body" id="tl-evidence-body"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/vendor/socket.io.min.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/shell.js?v=4"></script>
+  <script src="/js/timeline.js"></script>
+</body>
+</html>

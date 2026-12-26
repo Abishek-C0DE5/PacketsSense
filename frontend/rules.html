@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detection Rules — PacketSense IDPS</title>
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=4">
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="main-area">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content">
+        <section class="kpi-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Rules</span>
+            <span class="kpi-value" id="rules-total">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Enabled Rules</span>
+            <span class="kpi-value" id="rules-enabled-count">0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Detections</span>
+            <span class="kpi-value" id="rules-hits-total">0</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Live Detection Rules</h2>
+              <p class="card-subtitle">Thresholds reflect live configuration; toggling a rule immediately hot-reloads DetectionEngine</p>
+            </div>
+            <a href="/settings.html" class="btn btn-sm">Tune Thresholds</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rule ID</th>
+                  <th>Attack Type</th>
+                  <th>Protocol</th>
+                  <th>Threshold / Window</th>
+                  <th>MITRE ATT&amp;CK</th>
+                  <th>Detections</th>
+                  <th>Enabled</th>
+                </tr>
+              </thead>
+              <tbody id="rules-tbody">
+                <tr><td colspan="7" class="empty-state">Loading detection rules...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/vendor/socket.io.min.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/socket.js"></script>
+  <script src="/js/shell.js?v=4"></script>
+  <script src="/js/rules.js"></script>
+</body>
+</html>

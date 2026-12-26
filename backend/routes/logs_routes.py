@@ -1,0 +1,60 @@
+"""logs_routes.py — Paginated, filterable system log viewer endpoint."""
+
+from __future__ import annotations
+
+from flask import Blueprint, request
+
+from backend.api.dependencies import get_log_repo
+from backend.utils.response import error_response, success_response
+
+logs_bp = Blueprint("logs", __name__)
+
+_VALID_LEVELS = {"INFO", "WARNING", "ERROR", "CRITICAL", "DEBUG"}
+
+
+@logs_bp.get("/logs")
+def get_logs():
+    filters = {}
+
+    severity = request.args.get("severity") or request.args.get("level")
+    date = request.args.get("date")
+    module = request.args.get("module")
+    attack_type = request.args.get("attack_type")
+
+    if severity:
+        if severity.upper() not in _VALID_LEVELS:
+            return error_response(f"Invalid severity: {severity}", 422, "VALIDATION_ERROR")
+        filters["level"] = severity.upper()
+
+    if date:
+        filters["date"] = date
+    if module:
+        filters["module"] = module
+    if attack_type:
+        filters["event"] = attack_type
+
+    try:
+        limit = int(request.args.get("limit", 50))
+        offset = int(request.args.get("offset", 0))
+    except (ValueError, TypeError):
+        return error_response("limit and offset must be integers.", 422, "INVALID_PAGINATION_PARAMS")
+
+    if limit < 1 or offset < 0:
+        return error_response(
+            "limit must be >= 1 and offset must be >= 0.", 422, "INVALID_PAGINATION_PARAMS"
+        )
+    limit = min(limit, 500)
+
+    repo = get_log_repo()
+    if repo is None:
+        return success_response(data={"logs": [], "total": 0, "limit": limit, "offset": offset})
+
+    logs = repo.get_all(filters=filters, limit=limit, offset=offset)
+    total = repo.count(filters=filters)
+
+    return success_response(data={
+        "logs": logs,
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    })
