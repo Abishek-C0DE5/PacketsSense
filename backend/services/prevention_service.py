@@ -27,6 +27,28 @@ _PRIVATE_NETS: list = [
 ]
 
 
+_ALWAYS_PROTECTED_NETS: list = [
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("224.0.0.0/4"),
+    ipaddress.ip_network("::1/128"),
+    ipaddress.ip_network("fe80::/10"),
+    ipaddress.ip_network("ff00::/8"),
+]
+
+
+def _is_always_protected(ip: str) -> tuple[bool, str]:
+    """Return (True, range_name) for loopback/link-local/multicast (never blockable)."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False, ""
+    for net in _ALWAYS_PROTECTED_NETS:
+        if addr in net:
+            return True, str(net)
+    return False, ""
+
+
 def _is_private(ip: str) -> tuple[bool, str]:
     """Return (True, range_name) if ip is in a protected range, else (False, '')."""
     try:
@@ -162,6 +184,19 @@ class PreventionEngine:
             logger.warning("PreventionEngine: refusing to block whitelisted IP %s.", ip)
             return False
 
+        # Loopback, link-local, multicast, and own host IPs are NEVER blockable
+        always_prot, prot_range = _is_always_protected(ip)
+        if always_prot:
+            logger.warning(
+                "PreventionEngine: refusing to block protected special IP %s — range: %s",
+                ip,
+                prot_range,
+            )
+            return False
+        if _is_own_address(ip):
+            logger.warning("PreventionEngine: refusing to block own interface address %s", ip)
+            return False
+
         if not allow_private_block:
             private, range_name = _is_private(ip)
             if private:
@@ -170,9 +205,6 @@ class PreventionEngine:
                     ip,
                     range_name,
                 )
-                return False
-            if _is_own_address(ip):
-                logger.warning("PreventionEngine: refusing to block own interface address %s", ip)
                 return False
 
         now = _utc_now()

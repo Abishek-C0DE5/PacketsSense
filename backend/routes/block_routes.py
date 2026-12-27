@@ -55,7 +55,9 @@ def block_ip():
     user = getattr(g, "current_user", None) or {}
     operator = user.get("sub", "system")
 
-    success = engine.block_ip(ip, reason, None, duration=duration, operator_id=operator)
+    success = engine.block_ip(
+        ip, reason, None, allow_private_block=True, duration=duration, operator_id=operator
+    )
     if not success:
         return error_response(
             f"Failed to block {ip}. Check firewall privileges and ensure the IP is not a protected private/local address.",

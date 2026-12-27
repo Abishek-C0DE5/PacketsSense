@@ -128,8 +128,10 @@
     if (sidebar) {
       sidebar.innerHTML = `
         <a href="/" class="sidebar-brand" aria-label="PacketSense Home">
-          <img src="/assets/packetsense-logo.png" alt="PacketSense" class="brand-logo brand-logo-light">
-          <img src="/assets/packetsense-logo-dark.png" alt="PacketSense" class="brand-logo brand-logo-dark">
+          <span class="brand-emblem">
+            <img src="/assets/packetsense-icon.png" alt="PacketSense">
+          </span>
+          <span class="brand-wordmark">Packet<span>Sense</span></span>
         </a>
         <nav class="sidebar-nav" aria-label="Primary Navigation">
           ${renderNavHtml()}

@@ -10,11 +10,14 @@ PacketSense and all existing tests run cleanly with zero failures.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+
+import psutil
 
 from backend.paths import get_data_root, get_resource_root
 from detection.ml.features import LIVE_FEATURE_NAMES, LiveFlowTracker
@@ -22,6 +25,38 @@ from detection.parsers.packet_decoder import Packet
 from detection.rules.base_rule import BaseRule, Explanation, ThreatEvent
 
 logger = logging.getLogger("netguard.ml_anomaly")
+
+# Benign LAN discovery / broadcast / multicast ports that never represent external attacks
+_BENIGN_DISCOVERY_PORTS = frozenset({67, 68, 137, 138, 1900, 5353, 5355})
+
+
+def _get_own_ips() -> frozenset[str]:
+    ips: set[str] = set()
+    try:
+        for addrs in psutil.net_if_addrs().values():
+            for snic in addrs:
+                try:
+                    ips.add(str(ipaddress.ip_address(snic.address.split("%")[0])))
+                except ValueError:
+                    continue
+    except Exception:
+        pass
+    return frozenset(ips)
+
+
+def _is_benign_bg_ip(ip_str: str) -> bool:
+    """Return True for link-local, multicast, loopback, or broadcast addresses."""
+    try:
+        addr = ipaddress.ip_address(ip_str.split("%")[0])
+    except ValueError:
+        return True
+    return (
+        addr.is_link_local
+        or addr.is_multicast
+        or addr.is_loopback
+        or addr.is_unspecified
+        or str(addr).endswith(".255")
+    )
 
 
 def _default_model_path() -> Path:
@@ -46,10 +81,10 @@ class MLAnomalyRule(BaseRule):
     def __init__(
         self,
         model_path: Optional[Path] = None,
-        confidence_threshold: float = 0.85,
-        min_packets: int = 5,
+        confidence_threshold: float = 0.94,
+        min_packets: int = 25,
         window_seconds: int = 10,
-        eval_stride: int = 5,
+        eval_stride: int = 10,
     ) -> None:
         super().__init__()
         self._model_path: Path = Path(model_path) if model_path else _default_model_path()
@@ -62,6 +97,7 @@ class MLAnomalyRule(BaseRule):
         self._bundle: Optional[dict[str, Any]] = None
         self._model_loaded: bool = False
         self._pending_event: Optional[ThreatEvent] = None
+        self._own_ips: frozenset[str] = frozenset()
 
     @property
     def model_loaded(self) -> bool:
@@ -73,6 +109,7 @@ class MLAnomalyRule(BaseRule):
         self._pending_event = None
         self._bundle = None
         self._model_loaded = False
+        self._own_ips = _get_own_ips()
 
         if not self._model_path.is_file():
             logger.info(
@@ -111,12 +148,29 @@ class MLAnomalyRule(BaseRule):
             return
         if packet.protocol == "ARP":
             return
+        # Skip link-local (fe80::), multicast/broadcast, LAN discovery ports, and own outbound traffic
+        if _is_benign_bg_ip(packet.src_ip) or _is_benign_bg_ip(packet.dst_ip):
+            return
+        if packet.src_ip in self._own_ips:
+            return
+        if packet.dst_port in _BENIGN_DISCOVERY_PORTS or packet.src_port in _BENIGN_DISCOVERY_PORTS:
+            return
 
         vec, summary = self._tracker.update(packet)
         total_pkts = summary["total_packets"]
         if total_pkts < self._min_packets:
             return
         if (total_pkts - self._min_packets) % self._eval_stride != 0:
+            return
+
+        # Domain-shift guard: require sustained multi-connection attack behavior alongside ML score
+        # so YouTube/HTTPS retries and busy hackathon/campus Wi-Fi never trigger false positives.
+        has_suspicious_signal = (
+            (summary["syn_error_rate"] >= 0.85 and summary["dst_bytes"] == 0 and summary["conn_count"] >= 15)
+            or (summary["rej_error_rate"] >= 0.85 and summary["conn_count"] >= 15)
+            or (summary["diff_srv_rate"] >= 0.80 and summary["conn_count"] >= 15)
+        )
+        if not has_suspicious_signal:
             return
 
         try:

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Threats — PacketSense IDPS</title>
   <link rel="icon" type="image/png" href="/assets/packetsense-icon.png">
-  <link rel="stylesheet" href="/css/tokens.css?v=5">
-  <link rel="stylesheet" href="/css/dark-theme.css?v=6">
+  <link rel="stylesheet" href="/css/tokens.css?v=7">
+  <link rel="stylesheet" href="/css/dark-theme.css?v=7">
 </head>
 <body>
   <div class="app-shell">
@@ -21,11 +21,12 @@
           <div class="toolbar-group">
             <input id="filter-search" class="input" type="search" placeholder="Search IP or attack..." aria-label="Search threats" style="width: 210px;">
             <select id="filter-severity" class="select" aria-label="Filter by severity">
+              <option value="ACTIONABLE" selected>High &amp; Critical (Threats)</option>
+              <option value="Critical">Critical only</option>
+              <option value="High">High only</option>
+              <option value="Medium">Medium (Info)</option>
+              <option value="Low">Low (Info)</option>
               <option value="">All Severities</option>
-              <option value="Critical">Critical</option>
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
             </select>
             <select id="filter-attack" class="select" aria-label="Filter by attack type">
               <option value="">All Attack Types</option>
@@ -37,13 +38,15 @@
               <option value="ICMP Flood">ICMP Flood</option>
               <option value="Slow HTTP">Slow HTTP</option>
               <option value="DNS Tunneling">DNS Tunneling</option>
+              <option value="ML Anomaly">ML Anomaly</option>
             </select>
             <input id="filter-date" class="input" type="date" aria-label="Filter by UTC date">
-            <button type="button" id="clear-filters-btn" class="btn btn-sm">Clear</button>
+            <button type="button" id="clear-filters-btn" class="btn btn-sm">Reset Filters</button>
           </div>
           <div class="toolbar-group">
             <button type="button" id="export-csv-btn" class="btn btn-sm">Export CSV</button>
             <button type="button" id="export-json-btn" class="btn btn-sm">Export JSON</button>
+            <button type="button" id="clear-threats-btn" class="btn btn-sm btn-danger" title="Clear all stored threat events and start fresh">Clear Threats</button>
           </div>
         </section>
 
@@ -87,7 +90,7 @@
   <script src="/js/utils.js"></script>
   <script src="/js/api.js"></script>
   <script src="/js/socket.js"></script>
-  <script src="/js/shell.js?v=5"></script>
-  <script src="/js/threats.js"></script>
+  <script src="/js/shell.js?v=7"></script>
+  <script src="/js/threats.js?v=7"></script>
 </body>
 </html>

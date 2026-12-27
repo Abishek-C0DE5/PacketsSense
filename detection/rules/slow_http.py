@@ -100,6 +100,9 @@ class SlowHttpRule(BaseRule):
             now_mono = time.monotonic()
 
             if "S" in flags and "A" not in flags:
+                # Ignore bare SYN handshakes to port 443 (normal browser HTTPS preconnects/HTTP2)
+                if packet.dst_port == 443:
+                    return
                 self._connections[conn_key] = {
                     "opened_at": now_mono,
                     "last_data_at": now_mono,

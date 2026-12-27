@@ -149,11 +149,16 @@ class EventRepository:
             return 0
 
     def delete_all(self) -> int:
-        """Delete every detection event. Returns the number of rows removed."""
+        """Delete every detection event cleanly (detaching any FK references in blocked_ips)."""
         try:
+            from database.schema import BlockedIP
             with self._session_factory() as session:
+                # Detach foreign-key references from historical blocked_ips rows first
+                session.query(BlockedIP).filter(BlockedIP.event_id.isnot(None)).update(
+                    {BlockedIP.event_id: None}, synchronize_session=False
+                )
                 count = session.query(Event).count()
-                session.query(Event).delete()
+                session.query(Event).delete(synchronize_session=False)
                 session.commit()
                 return count
         except Exception as exc:

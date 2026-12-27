@@ -310,12 +310,13 @@
   function renderThreatsTable(events) {
     const tbody = document.getElementById('threats-tbody');
     if (!tbody) return;
-    if (!events.length) {
+    const actionable = (events || []).filter((e) => e.severity === 'High' || e.severity === 'Critical');
+    if (!actionable.length) {
       tbody.innerHTML =
-        '<tr><td colspan="8" class="empty-state">All clear — no threats detected yet. Start capture to inspect live traffic.</td></tr>';
+        '<tr><td colspan="8" class="empty-state">All clear — no High or Critical threats detected yet.</td></tr>';
       return;
     }
-    tbody.innerHTML = events
+    tbody.innerHTML = actionable
       .map((e) => {
         const mitre = [e.mitre_tactic, e.mitre_technique].filter(Boolean).join(' · ') || '—';
         const status = e.blocked

@@ -91,7 +91,13 @@ def test_ml_rule_emits_explained_threat_event_with_loaded_model():
     rule._model_loaded = True
 
     event = None
-    for i in range(5):
+    # Simulate 15 rapid SYN probes to distinct ports from an external attacker
+    for port in range(1000, 1015):
+        rule.process_packet(_pkt(dst_port=port, flags="S"))
+        ev = rule.evaluate()
+        if ev is not None:
+            event = ev
+    for _ in range(5):
         rule.process_packet(_pkt(dst_port=22, flags="S"))
         ev = rule.evaluate()
         if ev is not None:

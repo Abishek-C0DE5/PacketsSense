@@ -26,7 +26,7 @@
     const date = document.getElementById('filter-date').value;
 
     if (search) params.set('search', search);
-    if (severity) params.set('severity', severity);
+    if (severity && severity !== 'ACTIONABLE') params.set('severity', severity);
     if (attack) params.set('attack_type', attack);
     if (date) params.set('date', date);
     if (includePaging) {
@@ -49,7 +49,7 @@
 
     document.getElementById('clear-filters-btn').addEventListener('click', () => {
       document.getElementById('filter-search').value = '';
-      document.getElementById('filter-severity').value = '';
+      document.getElementById('filter-severity').value = 'ACTIONABLE';
       document.getElementById('filter-attack').value = '';
       document.getElementById('filter-date').value = '';
       reloadFromStart();
@@ -69,6 +69,27 @@
 
     document.getElementById('export-csv-btn').addEventListener('click', () => exportFiltered('csv'));
     document.getElementById('export-json-btn').addEventListener('click', () => exportFiltered('json'));
+
+    const clearThreatsBtn = document.getElementById('clear-threats-btn');
+    if (clearThreatsBtn) {
+      if (!Shell.isAdmin()) clearThreatsBtn.hidden = true;
+      clearThreatsBtn.addEventListener('click', async () => {
+        if (!window.confirm('Clear all stored threats and start fresh?')) return;
+        clearThreatsBtn.disabled = true;
+        try {
+          await api.post('/reset-data', {});
+          expandedId = null;
+          offset = 0;
+          Utils.showToast('All threats cleared — fresh start ready.', 'success');
+          await loadThreats();
+          Shell.updateNavCounts(0, 0);
+        } catch (err) {
+          Utils.showToast(err.message || 'Failed to clear threats.', 'error');
+        } finally {
+          clearThreatsBtn.disabled = false;
+        }
+      });
+    }
 
     document.getElementById('threats-tbody').addEventListener('click', async (ev) => {
       const toggleBtn = ev.target.closest('[data-toggle-id]');
@@ -112,8 +133,15 @@
     try {
       const res = await api.get(`/detections?${buildQueryParams(true).toString()}`);
       const d = res.data || {};
-      currentEvents = d.events || [];
-      total = Number(d.total || 0);
+      const severity = document.getElementById('filter-severity').value;
+      const rawEvents = d.events || [];
+      if (severity === 'ACTIONABLE') {
+        currentEvents = rawEvents.filter((e) => e.severity === 'High' || e.severity === 'Critical');
+        total = currentEvents.length;
+      } else {
+        currentEvents = rawEvents;
+        total = Number(d.total || 0);
+      }
 
       document.getElementById('threats-summary').textContent = `${total.toLocaleString()} event(s)`;
       const pageNum = Math.floor(offset / LIMIT) + 1;

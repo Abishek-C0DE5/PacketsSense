@@ -68,10 +68,10 @@ class BruteForceRule(BaseRule):
         if not _is_auth_attempt(packet):
             return
 
-        src = packet.src_ip
-        if src not in self._flows:
-            self._flows[src] = deque()
-        self._flows[src].append((_iso_to_epoch(packet.timestamp), packet.dst_port))
+        key = (packet.src_ip, packet.dst_ip or "")
+        if key not in self._flows:
+            self._flows[key] = deque()
+        self._flows[key].append((_iso_to_epoch(packet.timestamp), packet.dst_port))
 
     def evaluate(self) -> Optional[ThreatEvent]:
         """Return first ThreatEvent exceeding threshold, or None."""
@@ -85,17 +85,18 @@ class BruteForceRule(BaseRule):
                 if now_mono - val[1] < self.cooldown_seconds
             }
 
-        for src_ip, dq in list(self._flows.items()):
+        for flow_key, dq in list(self._flows.items()):
             while dq and dq[0][0] < cutoff_wall:
                 dq.popleft()
 
             count = len(dq)
             if count == 0:
-                del self._flows[src_ip]
+                del self._flows[flow_key]
                 continue
             if count < self.threshold:
                 continue
 
+            src_ip = flow_key[0]
             severity = _bf_severity(count)
 
             if src_ip in self._cooldown:
